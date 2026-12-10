@@ -1,63 +1,72 @@
 # brandprint — Spec & Brief
 
-**Status:** approved (name + approach locked)  
+**Status:** approved (architecture locked 2026-12-10)  
 **Product name:** `brandprint`  
 **Repo path:** `~/Development/brandprint`  
-**Approach:** Hybrid **C** (Python CLI/MCP/package/lint + in-process Playwright extract; optional LLM prose)  
-**Last updated:** 2026-12-07  
-**Language:** Python (CLI + MCP server), local-first, free/open
+**Approach:** Hybrid **C** — deterministic Playwright extract + optional LLM prose; surfaces = **CLI + Agent Skill + MCP** on one kernel  
+**Last updated:** 2026-12-10  
+**Language:** Python (library + CLI + MCP), local-first, free/open  
+**Architecture:** [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) · **Glossary:** [`GLOSSARY.md`](../GLOSSARY.md)
 
 ---
 
 ## 1. Product intent
 
-Build **brandprint** — a **local Python AI agent + MCP server** that:
+**brandprint** is a **design memory layer** for coding agents — not a UI builder and not a hosted website.
+
+It:
 
 1. Takes a website URL (e.g. `https://aiassociation.ge`)
 2. Extracts a **full design system** from live public pages via a real browser (`getComputedStyle`)
-3. Writes an **AI-readable + human-readable** package into the user’s project
-4. Lets coding agents (Cursor, Claude Code, Codex, Antigravity, etc.) **reuse that package** to build FE that matches colors, type, spacing, components, icons, motion, and patterns
+3. Writes an **AI-readable + human-readable Package** into the user’s project (`DESIGN.md` + companions)
+4. Lets **Consumer** coding agents (Cursor, Claude Code, Codex, Antigravity, …) reuse that Package to build FE that matches colors, type, spacing, components, icons, motion, **section structure / layout rhythm**, and patterns
+
+**What brandprint owns:** extraction, packaging, lint, provenance.  
+**What brandprint does not own (v1):** implementing pages, choosing frameworks, generating slides/photos.
 
 **Audience (dual):**
 - **Humans / designers** — Markdown preview is enough for v1
-- **Coding agents** — default drop `DESIGN.md` (and optional full multi-file package) into the workspace so subsequent prompts stay on-brand
+- **Coding agents** — discoverable `DESIGN.md` (and full multi-file Package) so subsequent prompts stay on-brand
+
+**Delivery (where people use it):** install into IDE agents via **Skill + CLI + MCP** — not a standalone web app.
 
 **Rollout:**
 - Start: personal use, local
-- Next: publish on GitHub for others (free, no paid API required for core extraction)
+- Next: publish on GitHub (free; no paid API required for core extraction)
 
 **Modes (user choice):**
-- **Inspired-by brand** — extract a public reference site and use as visual direction (VoltAgent / awesome-design-md style)
+- **Inspired-by brand** — extract a public reference site as visual direction (VoltAgent / awesome-design-md style quality bar)
 - **Own-site audit** — extract the user’s own marketing site into a project design system
 
-Logged-in / app-shell extraction is **out of v1** (may be requested later).
+Logged-in / app-shell extraction is **out of v1**.
 
 ---
 
 ## 2. Primary user scenarios
 
-### Scenario A — “Give me this site’s design system”
+### Scenario A — “Use this site’s design system”
 User in Cursor / Claude Code / Codex / Antigravity:
 
-> “წამოიღე სრული დიზაინ სისტემა aiaassociation.ge საიტიდან”
+> “წამოიღე სრული დიზაინ სისტემა aiaassociation.ge საიტიდან”  
+> or: “Use https://example.com’s design system for this project”
 
-Agent calls MCP → browser extraction → writes package into the repo → user (or agent) can open `DESIGN.md`.
+IDE agent follows the **Skill** (or calls **MCP** / shells out to **CLI**) → browser extraction → Package written into the repo → user (or agent) can open `DESIGN.md`.
 
 ### Scenario B — “Now build the page with that system”
-After extraction:
+After extraction (Consumer agent; may be the same IDE session):
 
 > “გვერდზე გვინდა hero, features, pricing… ააწყვე იგივე ფერებით, ფონტებით, სექციების რიტმით”
 
-Coding agent reads `DESIGN.md` (+ tokens) and implements UI constrained by those tokens/rules.
+Coding agent reads `DESIGN.md` (+ tokens) and implements UI **constrained by those tokens/rules** — no invented palette.
 
 ### Scenario C — Designer review
 Designer opens Markdown (and later optional preview HTML) to check palette, type scale, do/don’ts — no separate web app in v1.
 
 ---
 
-## 3. What the agent extracts (full v1 scope)
+## 3. What brandprint extracts (full v1 scope)
 
-Ordered like a real design system (foundations → components → rules). Medium / Boldare / NN/g / Supernova aligned.
+Ordered like a real design system (foundations → components → patterns). Medium / Boldare / NN/g / Supernova aligned. Output quality bar: curated DESIGN.md libraries such as VoltAgent awesome-design-md.
 
 ### 3.1 Foundations (tokens — normative)
 | Area | Capture |
@@ -68,31 +77,40 @@ Ordered like a real design system (foundations → components → rules). Medium
 | **Shape** | Border radius scale |
 | **Elevation** | Box-shadow levels |
 | **Motion** | Transition durations / easing where measurable; hover motion notes |
-| **Layout** | Container max-width, grid hints, breakpoints (multi-viewport) |
+| **Layout** | Container max-width, grid hints, breakpoints (multi-viewport), section spacing rhythm |
 | **Imagery / icons** | Favicon/logo URLs, icon system hints, photography / mockup geometry notes |
 
 ### 3.2 Components (with states)
 Buttons, links, inputs, cards, nav, tags/chips, footer (and other repeating atoms).  
 States: default / hover / focus / active / disabled where browser interaction can observe them.
 
-### 3.3 Patterns & rules (prose — for humans + AI intent)
+### 3.3 Patterns, sections & rules (prose — for humans + AI intent)
 - Overview / visual theme / key characteristics  
-- Whitespace & hierarchy philosophy  
+- **Section / page structure** — recurring marketing blocks (hero, features, pricing, FAQ, …), hierarchy, whitespace philosophy  
 - When-to-use / Do’s and Don’ts  
 - Responsive collapsing strategy  
 - Iteration guide for coding agents  
 - Known gaps / low-confidence items  
 
+Measured CSS ≠ semantic judgment: mark confidence; Prefer foundations before components in docs and extraction order.
+
 ### 3.4 Provenance
 - Source URLs and page roles (home, pricing, …)  
 - Capture timestamps, viewport(s)  
 - Confidence / evidence notes  
-- Explicit **inspired analysis, not official brand kit** disclaimer (recommended default)
+- Explicit **inspired analysis, not official brand kit** disclaimer (always)
 
 ### Depth controls
 - **Default:** several public marketing pages (home + a few linked key pages)
 - **User override:** exact URL list / page count
 - **v1 surface:** public pages only (no auth)
+
+### Accuracy expectations
+| Layer | Expectation |
+|-------|-------------|
+| Computed styles (color, type metrics, spacing, radius, shadow) | High — measured in browser |
+| Semantic token names, do/don’ts, section narrative | Medium — heuristics and/or optional LLM prose |
+| Auth walls, canvas/WebGL UI, bot-blocked sites | Out of reliable scope |
 
 ---
 
@@ -100,21 +118,19 @@ States: default / hover / focus / active / disabled where browser interaction ca
 
 **Canonical dual-audience format:** Google Labs **DESIGN.md** (YAML tokens + Markdown prose), lintable with `@google/design.md`.
 
-Aligned with prior research (VoltAgent awesome-design-md structure) and Google DESIGN.md schema:
-
 ### 4.1 Recommended on-disk layout
 
 ```text
 design-system/                    # or project root — user configurable
   DESIGN.md                       # canonical: YAML + prose (AI + human)
-  tokens.json                     # DTCG / machine export (optional but recommended)
+  tokens.json                     # DTCG / machine export (recommended)
   manifest.json                   # urls, pages, version, confidence, gaps
   evidence/                       # optional screenshots / sampled CSS notes
   preview.html                    # optional; not required for v1 human UX
 ```
 
-**Default for coding agents:** at least `DESIGN.md` in a discoverable place (project root or `design-system/`).  
-**Full package:** all of the above when user asks for “სრული სისტემა ფაილებით”.
+**Default for coding agents:** at least `DESIGN.md` in a discoverable place (`design-system/` preferred).  
+**Full package:** all of the above when the user asks for a complete system with files.
 
 ### 4.2 DESIGN.md internal structure
 
@@ -127,7 +143,7 @@ design-system/                    # or project root — user configurable
 1. Overview  
 2. Colors (Brand & Accent / Surface / Text / Semantic)  
 3. Typography (Family / Hierarchy / Principles / Substitutes)  
-4. Layout (Spacing / Grid / Whitespace)  
+4. Layout (Spacing / Grid / Whitespace / section rhythm)  
 5. Elevation & Depth  
 6. Shapes  
 7. Components (Buttons, Cards, Inputs, Nav, … + signature pieces)  
@@ -139,87 +155,56 @@ design-system/                    # or project root — user configurable
 ### 4.3 Exports (v1 nice-to-have)
 - CSS custom properties  
 - Tailwind v4 `@theme` block  
+
 Generated from the same token tree; DESIGN.md remains source of truth for agents.
 
 ### 4.4 Validation
 - Run `@google/design.md lint` on every generated DESIGN.md  
-- Broken `{token}` refs must fail before “success” is reported to the user/agent
+- Broken `{token}` refs must fail before unqualified “success” is reported (files may still be written with warnings)
 
 ### 4.5 Storage / versioning
-- **v1:** write into the **current git project** (and this tool’s own GitHub repo for the agent code)
-- Re-crawl / drift detection: **undecided** → recommended later as `manifest.json` baseline + optional `compute_drift`
+- **v1:** write into the **current project**  
+- Re-crawl / drift: **v1.1+**; still write `manifest.json` in v1 as baseline
 
 ---
 
-## 5. Agent architecture
+## 5. Architecture (summary)
 
-Combine **deterministic pipeline** + **optional LLM enrichment** + **MCP tool surface**.
+One **kernel** (`extract()`), three **surfaces**, optional **enrich** adapter. Full detail: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ```text
 User / IDE agent
     │
-    ▼
-MCP tools / CLI
-    │
-    ├─► Browser harness (Playwright + Chromium)
-    │     crawl/select pages → hydrate → dismiss cookies
-    │     getComputedStyle + CSS variables + hover/focus samples
-    │     multi-viewport (desktop / tablet / mobile)
-    │     optional dark preference / .dark / data-theme
-    │
-    ├─► Token clusterer (deterministic)
-    │     colors, type, spacing, radius, shadows, breakpoints
-    │     component recipe heuristics
-    │
-    ├─► DESIGN.md writer
-    │     YAML tokens + prose sections
-    │     optional LLM for semantic naming / do-don't / overview
-    │     (core extraction must work with NO API key)
-    │
-    ├─► Linter + confidence / gaps
-    │
-    └─► Write package to disk → return paths + summary to caller
+    ├─► Skill (when/how to extract + how Consumers must use the Package)
+    ├─► MCP tools (stdio connectors)
+    └─► CLI (`brandprint`)
+            │
+            ▼
+        pipeline.extract(options)   ← single deep seam
+            │
+            ├─► browser/   Playwright + getComputedStyle
+            ├─► cluster/   deterministic TokenSet
+            ├─► enrich/    optional prose (no-op without API/local model)
+            ├─► emit/      DESIGN.md + tokens + manifest + lint
+            └─► write Package → return paths + summary
 ```
 
-### Design principles (from agentic-system notes + DS articles)
-- **Control loop & harness:** context → model/tools → observations → stop conditions  
-- **Tools with schemas:** timeouts, clear errors (bot wall, empty render)  
-- **Measured vs judged:** CSS measurements ≠ semantic roles; mark confidence  
-- **Foundations before components** in both extraction narration and docs  
-- **Queryable later:** v1 writes files; MCP can also return DESIGN.md text for in-session use (Supernova Stage 2→3)
+### Design principles
+- **Files on disk are the product** — Consumers read the Package; MCP is not required for read-back  
+- **Measured vs judged** — mark confidence; never pretend hex roles are official brand kits  
+- **No required paid API** for core extraction  
+- **Future capabilities** (drift, audit) = new tools on the same kernel, not a mega LLM agent  
+- **Future modalities** (screenshot, pptx) = new source adapters → same Package shape; separate Consumer Skills build those media
 
 ### Free / local constraints
-- No required paid API for extraction  
-- Optional LLM (user’s own key / local model) only for prose enrichment  
+- Optional LLM (user’s key / local model) only for prose enrichment  
 - Prefer Playwright Chromium (local)
 
 ---
 
-## 6. MCP surface (v1 draft)
+## 6. Delivery surfaces (v1)
 
-Transport: **stdio** (Cursor, Claude Code, Codex, Antigravity compatible).
-
-| Tool | Purpose |
-|------|---------|
-| `extract_design_system` | URL (+ optional pages/paths, dark, output dir) → write package → return paths + short summary |
-| `extract_design_md` | Same, but emphasize DESIGN.md-only / return markdown |
-| `lint_design_md` | Validate existing DESIGN.md |
-| `get_extraction_status` | If async jobs are used (long Playwright runs) |
-
-**Config example (illustrative):**
-
-```json
-{
-  "mcpServers": {
-    "brandprint": {
-      "command": "python",
-      "args": ["-m", "brandprint.mcp"]
-    }
-  }
-}
-```
-
-CLI twin of the same library:
+### 6.1 CLI
 
 ```bash
 brandprint https://example.com -o ./design-system
@@ -227,32 +212,60 @@ brandprint https://example.com --pages 5 --dark
 brandprint https://example.com/a https://example.com/b --lint
 ```
 
+### 6.2 MCP (stdio)
+
+| Tool | Purpose |
+|------|---------|
+| `extract_design_system` | URL (+ optional pages, dark, output dir, mode) → write Package → paths + summary |
+| `lint_design_md` | Validate existing DESIGN.md |
+| `extract_design_md` | Same extract path; emphasize DESIGN.md / return markdown when useful |
+
+Config example:
+
+```json
+{
+  "mcpServers": {
+    "brandprint": {
+      "command": "python",
+      "args": ["-m", "brandprint.mcp_server"]
+    }
+  }
+}
+```
+
+### 6.3 Agent Skill
+
+Installable `skills/brandprint/SKILL.md` (and ecosystem installers such as `npx skills add …` when published) that teaches the IDE agent to:
+
+1. Run extract via CLI or MCP when the user asks to use a site’s design system  
+2. Open / respect `design-system/DESIGN.md`  
+3. Build UI using **only** Package tokens and rules (no invented colors/type)
+
+MCP is the connector UX; the Skill is the procedure; the CLI is the kernel entrypoint. All three share one library.
+
 ---
 
 ## 7. Landscape research (what exists; how we differentiate)
-
-Public tools already close to this problem (mostly Node + Playwright + MCP):
 
 | Project | Notes |
 |---------|--------|
 | **brandmd** | DESIGN.md that passes `@google/design.md` lint; MCP `extract_design_md`; multi-URL; no API key by default |
 | **dembrandt** | Rich tokens (motion, components, multi-page jobs); MCP tool suite; `--design-md` / DTCG; ToS warning |
 | **DesignScan** | DESIGN.md + JSON/CSS; preview sheet; strict/CI mode |
-| **designlang / design-extract** | Broad export set; drift; MCP job pattern |
+| **designlang / design-extract** | Broad export set; drift; MCP job pattern; Skill + rules emit |
+| **extract-design-system** | Skills-first + CLI kernel + MCP shell (delivery pattern to mirror) |
 | **Design-Extractor-MCP (Python)** | Python MCP; DTCG + shadcn + Tailwind + screenshot |
-| **VoltAgent awesome-design-md** | Curated library of ~70+ brand DESIGN.md files (reference **output quality**, not extractor) |
+| **VoltAgent awesome-design-md** | Curated ~70+ brand DESIGN.md files (reference **output quality**, not an extractor) |
 
-**Differentiation goals for this Python agent:**
-1. First-class **Google DESIGN.md** + lint (brandmd-level validity)  
-2. **Full package** (manifest, tokens.json, evidence) not only one file  
+**Differentiation goals:**
+1. First-class **Google DESIGN.md** + lint  
+2. **Full Package** (manifest, tokens.json, evidence)  
 3. **Multi-page default** + user-controlled depth  
 4. **Light + dark** when present  
-5. **Motion, icons, patterns, do/don’t** — not tokens-only dump  
-6. MCP UX matching Scenario A/B (extract → files on disk → FE build)  
+5. **Motion, icons, patterns, section structure, do/don’t** — not tokens-only  
+6. **Skill + CLI + MCP** delivery matching Scenario A/B  
 7. Clear **inspired vs own-site** mode and provenance  
-8. MIT/open, documented for sharing on GitHub  
-
-Reuse ideas freely; do not assume we must reimplement every heuristic from scratch — wrapping/extending open extractors is an option if license fits (decide in implementation plan).
+8. MIT/open, documented for GitHub share  
 
 ---
 
@@ -261,64 +274,65 @@ Reuse ideas freely; do not assume we must reimplement every heuristic from scrat
 | # | Decision |
 |---|----------|
 | Audience | Personal first, then public GitHub share |
-| Stack | Python agent + MCP |
+| Stack | Python kernel + CLI + MCP + Skill |
 | Modes | Inspired-by **and** own-site (user choice) |
 | Consumers | Humans/designers + FE coding agents |
-| Completeness | Full system needed for FE rebuild (not foundations-only) |
+| Completeness | Full system for FE rebuild (not foundations-only), including section/layout narrative |
 | Themes | Dark mode yes, if site has it |
 | Motion / icons / guidelines | In scope for v1 |
 | Page count | Default multi-page; user can set list/count |
 | Auth pages | Not in v1 |
 | Browser | Required (`getComputedStyle`) |
-| Canonical format | DESIGN.md (+ package) per research above |
+| Canonical format | DESIGN.md (+ Package) |
 | Lint | Yes (`@google/design.md`) |
 | Human UI v1 | Markdown preview enough |
 | Runtime | Local first; free |
-| Delivery | Files written into project for other agents to reuse |
+| Delivery | Files in project + IDE install (not a website) |
 
 ---
 
-## 9. Decisions & remaining choices
-
-### Locked (2026-12-07)
+## 9. Decisions locked (architecture session 2026-12-10)
 
 | Topic | Decision |
 |-------|----------|
-| **ToS / robots** | Check `robots.txt`; docs warn about ToS; output labeled as analysis/reference |
-| **Disclaimer in DESIGN.md** | Always include “Inspired/extracted analysis — not an official brand kit” |
-| **Proprietary fonts** | Keep detected family + suggest open substitutes in Typography |
-| **Drift / re-crawl** | Defer to v1.1; still write `manifest.json` in v1 |
+| **Product role** | Design memory layer; does not build UI |
+| **Independent LLM agent loop** | Not for v1 core; optional enrich only |
+| **Delivery** | Skill + CLI + MCP on one `extract()` kernel |
+| **MCP necessity** | Not required to *read* the Package; recommended for connectors / structured extract |
+| **ToS / robots** | Check `robots.txt`; docs warn about ToS; analysis/reference labeling |
+| **Disclaimer in DESIGN.md** | Always include inspired/extracted analysis disclaimer |
+| **Proprietary fonts** | Keep detected family + suggest open substitutes |
+| **Drift / re-crawl** | Defer to v1.1; write `manifest.json` in v1 |
 | **LLM enrichment** | Optional; core path works with no API key |
-
-### Name — locked
-
-**`brandprint`** — CLI `brandprint`, MCP server id `brandprint`, Python package `brandprint`.
+| **Photo / pptx extractors** | Future source adapters + Consumer Skills — not v1 |
+| **Name** | `brandprint` — CLI, MCP id, Python package |
 
 ### Implementation approach — locked: **C (Hybrid)**
 
-Python owns CLI, MCP, on-disk package, DESIGN.md emit, and lint. Deterministic Playwright extraction runs in-process. After a quality spike vs brandmd/dembrandt, port useful heuristics (not a hard runtime dependency on those CLIs). Optional LLM only for prose enrichment.
+Python owns CLI, MCP, Skill assets, on-disk Package, DESIGN.md emit, and lint. Deterministic Playwright extraction runs in-process. Optional LLM only for prose enrichment.
 
 ---
 
 ## 10. Non-goals (v1)
 
-- Hosted SaaS / billing  
+- Hosted SaaS / billing / standalone gallery website  
 - Full Figma bidirectional sync  
 - Authenticated app crawling  
-- Autonomous write-back into third-party design systems (Supernova Stage 4)  
-- Heavy human gallery web app (Markdown is enough)  
+- Autonomous write-back into third-party design systems  
+- **UI / slide / photo generation inside brandprint** (Consumers and future Skills do that)  
+- Required LLM or paid API for core extract  
 - Pixel-perfect clone guarantee (goal: coherent, token-faithful rebuild)
 
 ---
 
 ## 11. Success criteria
 
-1. From Cursor/Claude: one natural-language ask → MCP extracts → `DESIGN.md` appears in project  
+1. From Cursor/Claude: one natural-language ask → Skill/MCP/CLI extracts → `DESIGN.md` appears in project  
 2. `npx @google/design.md lint DESIGN.md` passes  
-3. Second prompt builds a landing section using **only** package tokens (no invented random palette)  
+3. Second prompt builds a landing section using **only** Package tokens (no invented random palette)  
 4. Works on a real Georgian marketing site (e.g. aiaassociation.ge) and a known reference (e.g. stripe.com)  
 5. Zero required paid API for core path  
-6. README makes MCP install trivial for Cursor / Claude Code / Codex  
+6. README makes Skill + MCP + CLI install clear for Cursor / Claude Code / Codex  
 
 ---
 
@@ -326,11 +340,14 @@ Python owns CLI, MCP, on-disk package, DESIGN.md emit, and lint. Deterministic P
 
 1. **Spike** — Playwright Python: one URL → raw computed-style dump + cluster colors/type/spacing  
 2. **DESIGN.md emitter** — map clusters → Google schema YAML + prose templates; add lint  
-3. **Multi-page + dark + components/states**  
+3. **Multi-page + dark + components/states + section/layout notes**  
 4. **Package writer** (`tokens.json`, `manifest.json`, evidence)  
-5. **MCP server + CLI**  
-6. **Polish** — cookie dismiss, bot detection warnings, font substitutes, disclaimer, README  
-7. **GitHub share** — examples, fixtures, comparison to brandmd/dembrandt quality  
+5. **CLI + MCP server** sharing `extract()`  
+6. **Skill** (`SKILL.md`) for extract + consume discipline  
+7. **Polish** — cookie dismiss, bot warnings, font substitutes, disclaimer, README  
+8. **GitHub share** — examples, fixtures, quality comparison to brandmd/dembrandt / awesome-design-md  
+
+Detailed task plan: [`docs/superpowers/plans/2026-12-07-brandprint-v1.md`](superpowers/plans/2026-12-07-brandprint-v1.md) (Skill is first-class alongside MCP; architecture docs supersede conflicts).
 
 ---
 
@@ -346,24 +363,28 @@ Python owns CLI, MCP, on-disk package, DESIGN.md emit, and lint. Deterministic P
 - [Google Labs DESIGN.md spec](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)
 - [VoltAgent awesome-design-md](https://github.com/VoltAgent/awesome-design-md)
 
-### Extractors / MCP (landscape)
+### Extractors / MCP / Skills (landscape)
 - [brandmd](https://github.com/yuvrajangadsingh/brandmd)
 - [dembrandt](https://github.com/dembrandt/dembrandt)
 - [DesignScan extractor](https://www.npmjs.com/package/@designscan/extractor)
 - [Design-Extractor-MCP (Python)](https://github.com/JhonnyCCM/Design-Extractor-MCP)
-- [Reddit — design-memory CLI](https://www.reddit.com/r/ClaudeAI/comments/1r5nies/i_built_a_cli_that_extracts_design_systems_from/)
+- [extract-design-system](https://github.com/arvindrk/extract-design-system)
+- [designlang — Cursor/Claude guide](https://designlang.app/guides/cursor-claude-design-system-mcp)
 
 ### Agentic architecture
 - [Google Cloud — agentic AI design patterns](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)
-- [Awesome Agentic System Design](https://github.com/gtzheng/Awesome-Agentic-System-Design)
+- [Skills vs MCP vs Subagents vs CLI](https://mcp.directory/blog/claude-skills-vs-mcp-vs-subagents-vs-cli-2026-decision-matrix)
 
 ---
 
-## 14. Next steps (process)
+## 14. Doc map for agents
 
-1. Confirm open-question defaults (section 9) and final repo name  
-2. Approve this brief as the design direction  
-3. Write an implementation plan (phased tasks + spike)  
-4. Only then scaffold Python package / MCP entrypoints  
+| Doc | Read when |
+|-----|-----------|
+| [`README.md`](../README.md) | Install, quick start, accuracy limits |
+| [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | Module seams, data flow, extension points |
+| [`GLOSSARY.md`](../GLOSSARY.md) | Canonical domain terms |
+| [`AGENTS.md`](../AGENTS.md) | Rules for agents working on or consuming brandprint |
+| [`docs/superpowers/specs/2026-12-10-brandprint-architecture-design.md`](superpowers/specs/2026-12-10-brandprint-architecture-design.md) | Architecture design record |
 
-**Do not start full implementation until this document is explicitly approved.**
+**Do not start full implementation until the architecture design record and this spec remain aligned and explicitly followed.**

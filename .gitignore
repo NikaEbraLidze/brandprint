@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+.ENV/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+*.pem
+credentials.json
+secrets.json
+
+# Test / coverage / type checkers
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.hypothesis/
+.cache/
+
+# Tooling
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+
+# brandprint runtime output (user projects & local spikes)
+design-system/
+evidence/
+*.png
+!docs/**/*.png
+
+# Node (lint helper / npx caches if run in-repo)
+node_modules/
+package-lock.json
+
+# OS / editor junk
+*.log
+*.tmp
+*.temp
